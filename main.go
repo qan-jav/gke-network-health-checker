@@ -24,6 +24,14 @@ func main() {
 			fmt.Println(site, "HTTP FAILED:", err)
 			continue
 		}
+
+		// TCP check
+		tcpTook, err := checks.StartTCPCheck(site, "443")
+		if err != nil {
+			fmt.Println(site, "TCP FAILED:", err)
+			continue
+		}
+		fmt.Println(site, "TCP ->", tcpTook)
 		fmt.Println(site, "HTTP ->", status, "took", took)
 	}
 }
