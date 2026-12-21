@@ -6,7 +6,7 @@ import (
 	"crypto/tls"
 )
 
-func CheckTLS (host string, port string) (time.Duration, error) {
+func CheckTLS (host string, port string) (int, time.Duration, error) {
     address := net.JoinHostPort(host, port)
 
 	// Start the stopwatch, connect, stop the stopwatch
