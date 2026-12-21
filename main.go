@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/QandeLand/gke-network-health-checker/checks"
+	"github.com/qan-jav/gke-network-health-checker/checks"
 )
 
 func main() {

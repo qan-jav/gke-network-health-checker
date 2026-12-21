@@ -1,3 +1,3 @@
-module github.com/QandeLand/gke-network-health-checker
+module github.com/qan-jav/gke-network-health-checker
 
 go 1.26.8
