@@ -1,0 +1,18 @@
+# Terraform
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+
+# Go build output (the program file "go build" creates)
+gke-network-health-checker
+
+# Secrets and keys
+.env
+*.pem
+*.key
+*.json.key
+
+# Editor
+.vscode/
