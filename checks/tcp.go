@@ -5,22 +5,23 @@ import (
 	"time"
 )
 
-// CheckTCP attempts to establish a TCP connection to the specified host and port.
-// It returns how long the handshake took and any error encountered.
+// CheckTCP opens a TCP connection to host:port and returns
+// how long the handshake took and any error.
 func CheckTCP(host string, port string) (time.Duration, error) {
-	// Make "address" with net.JoinHostPort(host, port)
-	// Start the stopwatch (start := ...)
+	// join host and port into one address
 	address := net.JoinHostPort(host, port)
+
+	// start the stopwatch, connect, stop the stopwatch
 	start := time.Now()
-	conn, err := net.DialTimeout("tcp", address, 10*time.Second)  // ✏️ EDIT C: use address, and 5 seconds
-	// Stop the stopwatch (took := ...)
+	conn, err := net.DialTimeout("tcp", address, 5*time.Second)
 	took := time.Since(start)
+
 	if err != nil {
-		return took, err      
+		return took, err
 	}
 	defer conn.Close()
 
-	return took, nil          
+	return took, nil
 }
 
 // StartTCPCheck measures the time taken to perform a TCP check to the specified host and port.
@@ -40,13 +41,6 @@ func ConnectTCP (host string, port string) (net.Conn, error) {
 // Stop the Stopwatch, if it failed to connect, return the time and the error
 func StopTCPCheck(host string, port string) (time.Duration, error) {
 	return 0, nil
-}
-
-// Close the connection, if it was established
-func CloseTCPConnection(connection net.Conn) error {
-	if connection != nil {
-		return connection.Close()
-	}
 }
 
 // Return the time taken to connect and no error
