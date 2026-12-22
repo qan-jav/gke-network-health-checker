@@ -18,10 +18,19 @@ var dnsDuration = prometheus.NewGaugeVec(
 	[]string{"target"},
 )
 
+var tcpDuration = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "tcp_duration_seconds",
+		Help: "How long the TCP took to connect.",
+	},
+	[]string{"target"},
+)
+
 func main() {
 	sites := []string{"google.com", "github.com", "seb.se"}
 
 	prometheus.MustRegister(dnsDuration)
+	prometheus.MustRegister(tcpDuration)
 
 	// run checks in the background
 	go runChecks(sites)
@@ -60,6 +69,7 @@ func runChecks(sites []string) {
 				continue
 			}
 			fmt.Println(site, "TCP ->", tcpTook)
+			tcpDuration.WithLabelValues(site).Set(tcpTook.Seconds())
 
 			// 3. TLS check
 			daysLeft, tlsTook, err := checks.CheckTLS(site, "443")
