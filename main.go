@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	"github.com/qan-jav/gke-network-health-checker/checks"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+
 )
 
 func main() {
@@ -18,6 +20,8 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("OK"))
 	})
+	
+	http.Handle("/metrics", promhttp.Handler())
 
 	fmt.Println("Starting health check server on :8080")
 	if err := http.ListenAndServe(":8080", nil); err != nil {
