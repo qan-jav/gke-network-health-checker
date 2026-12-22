@@ -26,11 +26,29 @@ var tcpDuration = prometheus.NewGaugeVec(
 	[]string{"target"},
 )
 
+var tlsDuration = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "tls_duration_seconds",
+		Help: "How long the TLS handshake took.",
+	},
+	[]string{"target"},
+)
+
+var tlsCertDaysLeft = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "tls_cert_days_left",
+		Help: "Days until the TLS certificate expires.",
+	},
+	[]string{"target"},
+)
+
 func main() {
 	sites := []string{"google.com", "github.com", "seb.se"}
 
 	prometheus.MustRegister(dnsDuration)
 	prometheus.MustRegister(tcpDuration)
+	prometheus.MustRegister(tlsDuration)
+	prometheus.MustRegister(tlsCertDaysLeft)
 
 	// run checks in the background
 	go runChecks(sites)
@@ -78,6 +96,8 @@ func runChecks(sites []string) {
 				continue
 			}
 			fmt.Println(site, "TLS -> cert valid,", daysLeft, "days left, took", tlsTook)
+			tlsDuration.WithLabelValues(site).Set(tlsTook.Seconds())
+			tlsCertDaysLeft.WithLabelValues(site).Set(float64(daysLeft))
 
 			// 4. HTTP check
 			status, httpTook, err := checks.CheckHTTP("https://" + site)
