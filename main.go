@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"time"
+	"net/http"
 
 	"github.com/qan-jav/gke-network-health-checker/checks"
 )
@@ -10,6 +11,21 @@ import (
 func main() {
 	sites := []string{"google.com", "github.com", "seb.se"}
 
+	// run checks in the background
+	go runChecks(sites)
+
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("OK"))
+	})
+
+	fmt.Println("Starting health check server on :8080")
+	if err := http.ListenAndServe(":8080", nil); err != nil {
+		fmt.Println("Failed to start server:", err)
+	}
+}
+
+func runChecks(sites []string) {
 	for {
 		fmt.Println("--- checking at", time.Now().Format("15:04:05"), "---")
 
