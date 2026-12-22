@@ -42,6 +42,22 @@ var tlsCertDaysLeft = prometheus.NewGaugeVec(
 	[]string{"target"},
 )
 
+var httpDuration = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "http_duration_seconds",
+		Help: "How long the HTTP request took.",
+	},
+	[]string{"target"},
+)
+
+var httpStatus = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "http_status_code",
+		Help: "HTTP status code of the response.",
+	},
+	[]string{"target"},
+)
+
 func main() {
 	sites := []string{"google.com", "github.com", "seb.se"}
 
@@ -49,6 +65,8 @@ func main() {
 	prometheus.MustRegister(tcpDuration)
 	prometheus.MustRegister(tlsDuration)
 	prometheus.MustRegister(tlsCertDaysLeft)
+	prometheus.MustRegister(httpDuration)
+	prometheus.MustRegister(httpStatus)
 
 	// run checks in the background
 	go runChecks(sites)
@@ -106,6 +124,8 @@ func runChecks(sites []string) {
 				continue
 			}
 			fmt.Println(site, "HTTP ->", status, "took", httpTook)
+			httpDuration.WithLabelValues(site).Set(httpTook.Seconds())
+			httpStatus.WithLabelValues(site).Set(float64(status))
 		}
 
 		// wait 30 seconds before the next round
