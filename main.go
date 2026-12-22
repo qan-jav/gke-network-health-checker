@@ -2,16 +2,26 @@ package main
 
 import (
 	"fmt"
-	"time"
 	"net/http"
+	"time"
 
-	"github.com/qan-jav/gke-network-health-checker/checks"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/qan-jav/gke-network-health-checker/checks"
+)
 
+var dnsDuration = prometheus.NewGaugeVec(
+	prometheus.GaugeOpts{
+		Name: "dns_duration_seconds",
+		Help: "How long the DNS lookup took?",
+	},
+	[]string{"target"},
 )
 
 func main() {
 	sites := []string{"google.com", "github.com", "seb.se"}
+
+	prometheus.MustRegister(dnsDuration)
 
 	// run checks in the background
 	go runChecks(sites)
@@ -20,7 +30,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("OK"))
 	})
-	
+
 	http.Handle("/metrics", promhttp.Handler())
 
 	fmt.Println("Starting health check server on :8080")
@@ -41,6 +51,7 @@ func runChecks(sites []string) {
 				continue
 			}
 			fmt.Println(site, "DNS ->", ips, "took", took)
+			dnsDuration.WithLabelValues(site).Set(took.Seconds())
 
 			// 2. TCP check
 			tcpTook, err := checks.CheckTCP(site, "443")

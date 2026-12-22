@@ -30,10 +30,10 @@ func StartTCPCheck(host string, port string) (time.Duration, error) {
 	_, err := CheckTCP(host, port)
 	took := time.Since(start)
 	return took, err
-}	
+}
 
 // Connect with TCP, give up after 5 seconds
-func ConnectTCP (host string, port string) (net.Conn, error) {
+func ConnectTCP(host string, port string) (net.Conn, error) {
 	conn, err := net.DialTimeout("tcp", host+":"+port, 5*time.Second)
 	return conn, err
 }
@@ -44,6 +44,6 @@ func StopTCPCheck(host string, port string) (time.Duration, error) {
 }
 
 // Return the time taken to connect and no error
-func ReturnTimeAndNoError (host string, port string) (time.Duration, error) {
+func ReturnTimeAndNoError(host string, port string) (time.Duration, error) {
 	return 0, nil
 }
