@@ -13,7 +13,7 @@ import (
 var dnsDuration = prometheus.NewGaugeVec(
 	prometheus.GaugeOpts{
 		Name: "dns_duration_seconds",
-		Help: "How long the DNS lookup took?",
+		Help: "How long the DNS lookup took.",
 	},
 	[]string{"target"},
 )
