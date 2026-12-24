@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: health-checker
+  labels:
+    app: health-checker
+
+spec: 
+  replicas: 1
+  selector:
+    matchLabels:
+      app: health-checker
+  template:
+    metadata:
+      labels:
+        app: health-checker
+    spec:
+      containers:
+        - name: health-checker
+          image: gke-network-health-checker:dev
+          imagePullPolicy: true
+          ports:
+            - containerPort: 8080
+          livenessProbe: 
+            httpGet:
+              path: /healthz
+              port: 8080
+            readInessProbe:
+              httpGet:
+                path: /readyz
+                port: 8080
+            recourses: 
+              requests:
+                cpu: 100m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
