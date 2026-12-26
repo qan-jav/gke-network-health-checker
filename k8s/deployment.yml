@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: health-checker
-          image: gke-network-health-checker:dev
+          image: ghcr.io/qan-jav/gke-network-health-checker:v1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
